@@ -66,6 +66,16 @@ checkoutForm.addEventListener("submit",e=>{
   orderSubmitting=true;
   submitButton.disabled=true;
   submitButton.textContent="Переход в WhatsApp…";
-  window.location.assign("https://wa.me/"+phone+"?text="+encodeURIComponent(msg));
+  const whatsappUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(msg);
+  const fallback=document.querySelector("#whatsappFallback");
+  fallback.href=whatsappUrl;
+  fallback.hidden=false;
+  // Открываем WhatsApp в новой вкладке: это надёжнее для мобильных браузеров,
+  // а видимая ссылка остаётся запасным вариантом, если переход заблокирован.
+  const whatsappTab=window.open(whatsappUrl,"_blank","noopener,noreferrer");
+  if(!whatsappTab){
+    fallback.textContent="Открыть заказ в WhatsApp";
+    fallback.focus();
+  }
 });
 renderCategories();renderProducts();renderCart();
