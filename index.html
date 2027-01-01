@@ -26,7 +26,7 @@
 <button class="close" data-close="checkoutModal" aria-label="Закрыть">×</button>
 <h2>Оформление заказа</h2>
 <form id="checkoutForm">
-<label>Способ получения<select id="fulfillment" required><option value="Самовывоз">Самовывоз</option><option value="Доставка">Доставка</option><option value="В заведении">В заведении</option></select></label>
+<label>Способ получения<select id="fulfillment" name="fulfillment" required><option value="Самовывоз">Самовывоз</option><option value="Доставка">Доставка</option><option value="В заведении">В заведении</option></select></label>
 <label>Имя<input name="name" required maxlength="60" placeholder="Как к вам обращаться"></label>
 <label id="addressField" hidden>Адрес доставки<input name="address" maxlength="180" placeholder="Улица, дом, квартира"></label>
 <label>Комментарий<textarea name="comment" rows="3" maxlength="500" placeholder="Пожелания к заказу"></textarea></label>
