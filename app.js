@@ -16,6 +16,56 @@ function renderCart(){const count=[...cart.values()].reduce((s,x)=>s+x.qty,0);do
 function show(id){document.getElementById(id).hidden=false}function hide(id){document.getElementById(id).hidden=true}
 document.querySelector("#cartBar").onclick=()=>show("cartModal");document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide(b.dataset.close));
 document.querySelector("#checkoutButton").onclick=()=>{if(!cart.size)return;hide("cartModal");show("checkoutModal")};
-const fulfillment=document.querySelector("#fulfillment");fulfillment.onchange=()=>{document.querySelector("#addressField").hidden=fulfillment.value!=="Доставка"};
-document.querySelector("#checkoutForm").onsubmit=e=>{e.preventDefault();if(!cart.size)return;const phone=WHATSAPP_PHONE.replace(/\D/g,"");if(!/^\d{10,15}$/.test(phone)){alert("Сначала укажите номер WhatsApp в файле app.js.");return}const f=new FormData(e.currentTarget);const lines=[...cart.values()].map(x=>x.name+" × "+x.qty+" — "+money(x.price*x.qty));const msg=["Здравствуйте! Хочу оформить заказ:",...lines,"Итого: "+money(total()),"Получение: "+f.get("fulfillment"),"Имя: "+f.get("name"),...(f.get("fulfillment")==="Доставка"?["Адрес: "+f.get("address")]:[]),...(f.get("comment")?["Комментарий: "+f.get("comment")]:[])].join("\n");window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(msg)};
+const fulfillment=document.querySelector("#fulfillment");
+const addressField=document.querySelector("#addressField");
+const addressInput=document.querySelector('[name="address"]');
+const checkoutForm=document.querySelector("#checkoutForm");
+const submitButton=checkoutForm.querySelector('button[type="submit"]');
+let orderSubmitting=false;
+
+function updateAddressRequirement(){
+  const delivery=fulfillment.value==="Доставка";
+  addressField.hidden=!delivery;
+  addressInput.required=delivery;
+  if(!delivery) addressInput.value="";
+}
+fulfillment.addEventListener("change",updateAddressRequirement);
+updateAddressRequirement();
+
+checkoutForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(orderSubmitting||!cart.size)return;
+
+  updateAddressRequirement();
+  if(!checkoutForm.reportValidity())return;
+  if(fulfillment.value==="Доставка"&&!addressInput.value.trim()){
+    addressInput.setCustomValidity("Укажите адрес доставки.");
+    addressInput.reportValidity();
+    addressInput.setCustomValidity("");
+    return;
+  }
+
+  const phone=WHATSAPP_PHONE.replace(/\D/g,"");
+  if(!/^\d{10,15}$/.test(phone)){
+    alert("Не удалось отправить заказ: проверьте номер WhatsApp.");
+    return;
+  }
+
+  const f=new FormData(checkoutForm);
+  const lines=[...cart.values()].map(x=>x.name+" × "+x.qty+" — "+money(x.price*x.qty));
+  const msg=[
+    "Здравствуйте! Хочу оформить заказ:",
+    ...lines,
+    "Итого: "+money(total()),
+    "Получение: "+f.get("fulfillment"),
+    "Имя: "+String(f.get("name")).trim(),
+    ...(f.get("fulfillment")==="Доставка"?["Адрес: "+String(f.get("address")).trim()]:[]),
+    ...(f.get("comment")?["Комментарий: "+String(f.get("comment")).trim()]:[])
+  ].join("\n");
+
+  orderSubmitting=true;
+  submitButton.disabled=true;
+  submitButton.textContent="Переход в WhatsApp…";
+  window.location.assign("https://wa.me/"+phone+"?text="+encodeURIComponent(msg));
+});
 renderCategories();renderProducts();renderCart();
